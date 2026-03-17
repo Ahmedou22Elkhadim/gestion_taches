@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inscription - Gestion des Tâches{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Créer un compte
+                    </h3>
+                    <p class="text-white-50 mb-0 mt-2">Rejoignez Gestion des Tâches</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Messages d'erreur généraux -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Messages de succès -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if message.tags == 'success' %}
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-check-circle me-2"></i>{{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" action="{% url 'register' %}" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Nom complet -->
+                        <div class="form-floating mb-3">
+                            <input type="text" 
+                                   name="{{ form.nom.name }}" 
+                                   class="form-control {% if form.nom.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.nom.id_for_label }}" 
+                                   placeholder="Jean Dupont"
+                                   value="{{ form.nom.value|default:'' }}"
+                                   minlength="2"
+                                   maxlength="100"
+                                   required>
+                            <label for="{{ form.nom.id_for_label }}">
+                                <i class="fas fa-user me-2"></i>Nom complet
+                            </label>
+                            {% if form.nom.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.nom.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="valid-feedback">
+                                    Nom valide!
+                                </div>
+                                <small class="form-text text-muted">
+                                    Minimum 2 caractères
+                                </small>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="form-floating mb-3">
+                            <input type="email" 
+                                   name="{{ form.email.name }}" 
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.email.id_for_label }}" 
+                                   placeholder="nom@exemple.com"
+                                   value="{{ form.email.value|default:'' }}"
+                                   required>
+                            <label for="{{ form.email.id_for_label }}">
+                                <i class="fas fa-envelope me-2"></i>Adresse email
+                            </label>
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="valid-feedback">
+                                    Email valide!
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Mot de passe -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="password" 
+                                           name="{{ form.password.name }}" 
+                                           class="form-control {% if form.password.errors %}is-invalid{% endif %}" 
+                                           id="{{ form.password.id_for_label }}" 
+                                           placeholder="Mot de passe"
+                                           minlength="4"
+                                           required>
+                                    <label for="{{ form.password.id_for_label }}">
+                                        <i class="fas fa-lock me-2"></i>Mot de passe
+                                    </label>
+                                    {% if form.password.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.password.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <small class="form-text text-muted">
+                                            Minimum 4 caractères
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Confirmation mot de passe -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="password" 
+                                           name="{{ form.confirm_password.name }}" 
+                                           class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}" 
+                                           id="{{ form.confirm_password.id_for_label }}" 
+                                           placeholder="Confirmer mot de passe"
+                                           minlength="4"
+                                           required>
+                                    <label for="{{ form.confirm_password.id_for_label }}">
+                                        <i class="fas fa-lock me-2"></i>Confirmer
+                                    </label>
+                                    {% if form.confirm_password.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.confirm_password.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Force du mot de passe -->
+                        <div class="mb-3">
+                            <div class="password-strength-meter">
+                                <div class="progress" style="height: 5px;">
+                                    <div id="passwordStrength" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+                                </div>
+                                <small id="passwordHelp" class="form-text text-muted mt-1">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Utilisez au moins 4 caractères
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Conditions d'utilisation -->
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="terms" id="termsCheck" required>
+                            <label class="form-check-label" for="termsCheck">
+                                J'accepte les <a href="#" class="text-decoration-none">conditions d'utilisation</a> 
+                                et la <a href="#" class="text-decoration-none">politique de confidentialité</a>
+                            </label>
+                            <div class="invalid-feedback">
+                                Vous devez accepter les conditions d'utilisation.
+                            </div>
+                        </div>
+                        
+                        <!-- Bouton d'inscription -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>S'inscrire
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer bg-light text-center py-3">
+                    <div class="small">
+                        <span class="text-muted">Déjà un compte?</span>
+                        <a href="{% url 'login' %}" class="text-decoration-none ms-2">
+                            <i class="fas fa-sign-in-alt"></i> Se connecter
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Avantages -->
+            <div class="card mt-4 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-gift"></i> Pourquoi créer un compte?
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-tasks fa-2x text-primary mb-2"></i>
+                            <h6>Gérer vos tâches</h6>
+                            <small class="text-muted">Créez et organisez vos tâches facilement</small>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-bell fa-2x text-warning mb-2"></i>
+                            <h6>Notifications</h6>
+                            <small class="text-muted">Soyez alerté des échéances</small>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-chart-bar fa-2x text-success mb-2"></i>
+                            <h6>Statistiques</h6>
+                            <small class="text-muted">Suivez votre productivité</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Style supplémentaire -->
+<style>
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: #198754;
+        opacity: 0.8;
+    }
+    
+    .card {
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-success:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+    }
+    
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+    }
+    
+    .progress-bar {
+        transition: width 0.6s ease;
+        border-radius: 10px;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .card {
+        animation: slideIn 0.6s ease-out;
+    }
+    
+    /* Style pour les messages de validation */
+    .was-validated .form-control:valid ~ label {
+        color: #198754;
+    }
+    
+    .was-validated .form-control:invalid ~ label {
+        color: #dc3545;
+    }
+</style>
+
+<!-- JavaScript pour la validation et force du mot de passe -->
+<script>
+    (function() {
+        'use strict';
+        
+        // Validation du formulaire
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+        
+        // Vérification en temps réel de la confirmation du mot de passe
+        const password = document.getElementById('{{ form.password.id_for_label }}');
+        const confirmPassword = document.getElementById('{{ form.confirm_password.id_for_label }}');
+        
+        function validatePassword() {
+            if (password.value !== confirmPassword.value) {
+                confirmPassword.setCustomValidity('Les mots de passe ne correspondent pas');
+                confirmPassword.classList.add('is-invalid');
+            } else {
+                confirmPassword.setCustomValidity('');
+                confirmPassword.classList.remove('is-invalid');
+                confirmPassword.classList.add('is-valid');
+            }
+        }
+        
+        password.addEventListener('change', validatePassword);
+        confirmPassword.addEventListener('keyup', validatePassword);
+        
+        // Indicateur de force du mot de passe
+        const strengthMeter = document.getElementById('passwordStrength');
+        const passwordHelp = document.getElementById('passwordHelp');
+        
+        password.addEventListener('input', function() {
+            const strength = calculatePasswordStrength(this.value);
+            strengthMeter.style.width = strength.percentage + '%';
+            strengthMeter.className = 'progress-bar ' + strength.color;
+            passwordHelp.innerHTML = '<i class="fas fa-info-circle"></i> ' + strength.message;
+        });
+        
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            let message = '';
+            let color = 'bg-danger';
+            
+            if (password.length === 0) {
+                return { percentage: 0, color: 'bg-danger', message: 'Entrez un mot de passe' };
+            }
+            
+            // Longueur
+            if (password.length >= 8) strength += 40;
+            else if (password.length >= 6) strength += 20;
+            else if (password.length >= 4) strength += 10;
+            
+            // Chiffres
+            if (/\d/.test(password)) strength += 20;
+            
+            // Lettres majuscules
+            if (/[A-Z]/.test(password)) strength += 20;
+            
+            // Caractères spéciaux
+            if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+            
+            // Message et couleur
+            if (strength < 30) {
+                message = 'Mot de passe faible';
+                color = 'bg-danger';
+            } else if (strength < 60) {
+                message = 'Mot de passe moyen';
+                color = 'bg-warning';
+            } else {
+                message = 'Mot de passe fort';
+                color = 'bg-success';
+            }
+            
+            return { percentage: strength, color: color, message: message };
+        }
+    })();
+    
+    // Animation des icônes
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('.form-floating input');
+        
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                const icon = this.parentElement.querySelector('i');
+                if (icon) {
+                    icon.style.color = '#11998e';
+                    icon.style.transform = 'scale(1.1)';
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                const icon = this.parentElement.querySelector('i');
+                if (icon) {
+                    icon.style.color = '#6c757d';
+                    icon.style.transform = 'scale(1)';
+                }
+            });
+        });
+    });
+</script>
+
+{% endblock %}

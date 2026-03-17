@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ task.TITRE }} - Détail de la tâche{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Tableau de bord</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'task_list' %}">Tâches</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ task.TITRE|truncatechars:30 }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div> -->
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Carte principale de la tâche -->
+            <div class="card shadow mb-4">
+                <div class="card-header {% if task.STATUT == 'TERMINEE' %}bg-success{% elif task.ETAT == 'En retard' %}bg-danger{% else %}bg-primary{% endif %} text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-tasks me-2"></i>
+                            {{ task.TITRE }}
+                        </h4>
+                        <div>
+                            {% if task.STATUT != 'TERMINEE' %}
+                            <button class="btn btn-light btn-sm me-2" onclick="completeTask('{{ task.ID_TASK }}')">
+                                <i class="fas fa-check-circle me-1"></i>Terminer
+                            </button>
+                            {% endif %}
+                            <a href="{% url 'task_edit' task.ID_TASK %}" class="btn btn-light btn-sm me-2">
+                                <i class="fas fa-edit me-1"></i>Modifier
+                            </a>
+                            <button class="btn btn-danger btn-sm" onclick="deleteTask('{{ task.ID_TASK }}')">
+                                <i class="fas fa-trash me-1"></i>Supprimer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Badges d'état -->
+                    <div class="mb-4">
+                        <span class="badge bg-{% if task.PRIORITE == 'CRITIQUE' %}danger{% elif task.PRIORITE == 'HAUTE' %}warning{% elif task.PRIORITE == 'MOYENNE' %}info{% else %}secondary{% endif %} p-2 me-2">
+                            <i class="fas fa-flag me-1"></i>Priorité {{ task.PRIORITE }}
+                        </span>
+                        <span class="badge bg-{% if task.STATUT == 'TERMINEE' %}success{% elif task.STATUT == 'EN_COURS' %}info{% else %}secondary{% endif %} p-2 me-2">
+                            <i class="fas fa-circle me-1"></i>{{ task.STATUT|default:"En attente" }}
+                        </span>
+                        <span class="badge bg-{% if task.ETAT == 'En retard' %}danger{% elif task.ETAT == 'Échéance imminente' %}warning{% else %}success{% endif %} p-2">
+                            <i class="fas fa-clock me-1"></i>{{ task.ETAT }}
+                        </span>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-align-left me-2 text-primary"></i>Description</h5>
+                        <div class="p-3 bg-light rounded">
+                            {% if task.DESCRIPTION %}
+                                {{ task.DESCRIPTION|linebreaks }}
+                            {% else %}
+                                <p class="text-muted mb-0"><i>Aucune description fournie</i></p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Informations détaillées -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Dates</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Date de création:</th>
+                                            <td>{{ task.DATE_CREATION }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Date limite:</th>
+                                            <td>
+                                                {{ task.DATE_LIMITE }}
+                                                {% if task.JOURS_RESTANTS < 0 %}
+                                                    <span class="badge bg-danger ms-2">En retard</span>
+                                                {% elif task.JOURS_RESTANTS <= 2 %}
+                                                    <span class="badge bg-warning ms-2">Bientôt</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% if task.DATE_TERMINEE %}
+                                        <tr>
+                                            <th>Date de terminaison:</th>
+                                            <td>{{ task.DATE_TERMINEE }}</td>
+                                        </tr>
+                                        {% endif %}
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-tag me-2"></i>Classification</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Catégorie:</th>
+                                            <td><span class="badge bg-light text-dark">{{ task.CATEGORIE }}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Utilisateur:</th>
+                                            <td>{{ task.UTILISATEUR_NOM }} ({{ task.UTILISATEUR_EMAIL }})</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Jours restants:</th>
+                                            <td>
+                                                {% if task.JOURS_RESTANTS > 0 %}
+                                                    {{ task.JOURS_RESTANTS }} jour(s)
+                                                {% elif task.JOURS_RESTANTS == 0 %}
+                                                    Aujourd'hui
+                                                {% else %}
+                                                    {{ task.JOURS_RESTANTS|stringformat:"+d" }} jour(s)
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Notifications liées -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>
+                        Notifications liées
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <!-- À implémenter: afficher les notifications de cette tâche -->
+                        <p class="text-muted mb-0">Aucune notification pour cette tâche</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions rapides -->
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Actions rapides
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'task_edit' task.ID_TASK %}" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i>Modifier
+                        </a>
+                        {% if task.STATUT != 'TERMINEE' %}
+                        <button class="btn btn-success" onclick="completeTask('{{ task.ID_TASK }}')">
+                            <i class="fas fa-check-circle me-2"></i>Terminer
+                        </button>
+                        {% endif %}
+                        <button class="btn btn-danger" onclick="deleteTask('{{ task.ID_TASK }}')">
+                            <i class="fas fa-trash me-2"></i>Supprimer
+                        </button>
+                        <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript pour les actions -->
+<script>
+// Fonction pour obtenir le token CSRF
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+function completeTask(taskId) {
+    if (confirm('Marquer cette tâche comme terminée ?')) {
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        btn.disabled = true;
+        
+        fetch(`/tasks/${taskId}/complete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('Erreur réseau');
+            console.error('Erreur:', error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+}
+
+function deleteTask(taskId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        btn.disabled = true;
+        
+        fetch(`/tasks/${taskId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = "{% url 'task_list' %}";
+            } else {
+                alert('Erreur: ' + data.error);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('Erreur réseau');
+            console.error('Erreur:', error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+}
+</script>
+
+<style>
+    .breadcrumb {
+        background-color: transparent;
+        padding: 0.5rem 0;
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    }
+    
+    .table-sm th {
+        width: 40%;
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .badge {
+        padding: 0.5em 1em;
+    }
+    
+    .btn-group .btn {
+        transition: all 0.3s ease;
+    }
+    
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .spinner-border {
+        width: 1rem;
+        height: 1rem;
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}

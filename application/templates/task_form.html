@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} une tâche - Gestion des Tâches{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-lg border-0 rounded-lg mt-4">
+                <!-- En-tête du formulaire -->
+                <div class="card-header {% if action == 'Créer' %}bg-success{% else %}bg-warning{% endif %} text-white py-3">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas {% if action == 'Créer' %}fa-plus-circle{% else %}fa-edit{% endif %} me-2"></i>
+                        {{ action }} une tâche
+                    </h4>
+                    <p class="text-white-50 text-center mb-0 small">
+                        {% if action == 'Créer' %}
+                            Remplissez les informations ci-dessous pour créer une nouvelle tâche
+                        {% else %}
+                            Modifiez les informations de votre tâche
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Messages d'erreur généraux -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    <!-- Formulaire -->
+                    <form method="post" action="{% if action == 'Créer' %}{% url 'task_create' %}{% else %}{% url 'task_edit' task_id %}{% endif %}" 
+                          class="needs-validation" novalidate id="taskForm">
+                        {% csrf_token %}
+                        
+                        <!-- Titre de la tâche -->
+                        <div class="form-floating mb-3">
+                            <input type="text" 
+                                   name="{{ form.titre.name }}" 
+                                   class="form-control {% if form.titre.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.titre.id_for_label }}" 
+                                   placeholder="Titre de la tâche"
+                                   value="{{ form.titre.value|default:'' }}"
+                                   maxlength="200"
+                                   required>
+                            <label for="{{ form.titre.id_for_label }}">
+                                <i class="fas fa-heading me-2 text-muted"></i>Titre de la tâche <span class="text-danger">*</span>
+                            </label>
+                            {% if form.titre.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.titre.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="valid-feedback">
+                                    Titre valide!
+                                </div>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle"></i> Maximum 200 caractères
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-floating mb-3">
+                            <textarea name="{{ form.description.name }}" 
+                                      class="form-control {% if form.description.errors %}is-invalid{% endif %}" 
+                                      id="{{ form.description.id_for_label }}" 
+                                      placeholder="Description de la tâche"
+                                      style="height: 120px;"
+                                      {% if not form.description.field.required %}optional{% endif %}>{% if form.description.value %}{{ form.description.value }}{% endif %}</textarea>
+                            <label for="{{ form.description.id_for_label }}">
+                                <i class="fas fa-align-left me-2 text-muted"></i>Description
+                            </label>
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.description.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle"></i> Optionnel - Décrivez votre tâche en détail
+                            </small>
+                        </div>
+
+                        <div class="row">
+                            <!-- Date limite -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="date" 
+                                           name="{{ form.date_limite.name }}" 
+                                           class="form-control {% if form.date_limite.errors %}is-invalid{% endif %}" 
+                                           id="{{ form.date_limite.id_for_label }}" 
+                                           value="{% if form.date_limite.value %}{{ form.date_limite.value|date:'Y-m-d' }}{% else %}{{ form.date_limite.value }}{% endif %}"
+                                           min="{% now 'Y-m-d' %}"
+                                           required>
+                                    <label for="{{ form.date_limite.id_for_label }}">
+                                        <i class="fas fa-calendar-alt me-2 text-muted"></i>Date limite <span class="text-danger">*</span>
+                                    </label>
+                                    {% if form.date_limite.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.date_limite.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="valid-feedback">
+                                            Date valide!
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Priorité -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <select name="{{ form.priorite.name }}" 
+                                            class="form-select {% if form.priorite.errors %}is-invalid{% endif %}" 
+                                            id="{{ form.priorite.id_for_label }}"
+                                            required>
+                                        {% for value, label in form.priorite.field.choices %}
+                                            <option value="{{ value }}" {% if form.priorite.value == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="{{ form.priorite.id_for_label }}">
+                                        <i class="fas fa-exclamation-triangle me-2 text-muted"></i>Priorité <span class="text-danger">*</span>
+                                    </label>
+                                    {% if form.priorite.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.priorite.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Catégorie -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <select name="{{ form.categorie.name }}" 
+                                            class="form-select {% if form.categorie.errors %}is-invalid{% endif %}" 
+                                            id="{{ form.categorie.id_for_label }}"
+                                            required>
+                                        {% for value, label in form.categorie.field.choices %}
+                                            <option value="{{ value }}" {% if form.categorie.value == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="{{ form.categorie.id_for_label }}">
+                                        <i class="fas fa-tag me-2 text-muted"></i>Catégorie <span class="text-danger">*</span>
+                                    </label>
+                                    {% if form.categorie.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.categorie.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Statut (uniquement pour modification) -->
+                            {% if action != 'Créer' %}
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <select name="{{ form.statut.name }}" 
+                                            class="form-select {% if form.statut.errors %}is-invalid{% endif %}" 
+                                            id="{{ form.statut.id_for_label }}">
+                                        {% for value, label in form.statut.field.choices %}
+                                            <option value="{{ value }}" {% if form.statut.value == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="{{ form.statut.id_for_label }}">
+                                        <i class="fas fa-clock me-2 text-muted"></i>Statut
+                                    </label>
+                                    {% if form.statut.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.statut.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Indicateurs visuels de priorité -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">
+                                <i class="fas fa-palette me-1"></i>Aperçu des couleurs par priorité :
+                            </label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge bg-secondary">BASSE</span>
+                                <span class="badge bg-info">MOYENNE</span>
+                                <span class="badge bg-warning">HAUTE</span>
+                                <span class="badge bg-danger">CRITIQUE</span>
+                            </div>
+                        </div>
+
+                        <!-- Barre de progression (feedback visuel) -->
+                        <div class="mb-4" id="completionBar" style="display: none;">
+                            <label class="form-label text-muted small">Complétion du formulaire :</label>
+                            <div class="progress" style="height: 8px;">
+                                <div id="formProgress" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Annuler
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-warning me-2" id="resetBtn">
+                                    <i class="fas fa-undo me-1"></i>Réinitialiser
+                                </button>
+                                <button type="submit" class="btn {% if action == 'Créer' %}btn-success{% else %}btn-warning{% endif %} px-4" id="submitBtn">
+                                    <i class="fas {% if action == 'Créer' %}fa-plus-circle{% else %}fa-save{% endif %} me-2"></i>
+                                    {{ action }} la tâche
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Conseils -->
+                <div class="card-footer bg-light">
+                    <div class="row g-3">
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-lightbulb text-warning fa-2x mb-2"></i>
+                            <h6 class="mb-1">Conseil</h6>
+                            <small class="text-muted">Soyez précis dans le titre</small>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-clock text-info fa-2x mb-2"></i>
+                            <h6 class="mb-1">Date limite</h6>
+                            <small class="text-muted">Ne peut pas être dans le passé</small>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-tasks text-success fa-2x mb-2"></i>
+                            <h6 class="mb-1">Organisation</h6>
+                            <small class="text-muted">Utilisez les catégories</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Style personnalisé -->
+<style>
+    .card {
+        border: none;
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15) !important;
+    }
+    
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label,
+    .form-floating > .form-select ~ label {
+        color: #0d6efd;
+        opacity: 0.8;
+    }
+    
+    .form-floating > .form-control.is-invalid ~ label,
+    .form-floating > .form-select.is-invalid ~ label {
+        color: #dc3545;
+    }
+    
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    
+    /* Animation des badges */
+    .badge {
+        transition: transform 0.2s;
+        cursor: default;
+        padding: 0.5rem 1rem;
+    }
+    
+    .badge:hover {
+        transform: scale(1.1);
+    }
+    
+    /* Animation du bouton submit */
+    .btn-success, .btn-warning {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-success:hover, .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .btn-success:active, .btn-warning:active {
+        transform: translateY(0);
+    }
+    
+    /* Style pour les champs requis */
+    .text-danger {
+        font-size: 1.2em;
+    }
+    
+    /* Animation de focus */
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    /* Progress bar animation */
+    .progress-bar {
+        transition: width 0.4s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .card {
+        animation: slideIn 0.4s ease-out;
+    }
+</style>
+
+<!-- JavaScript pour la validation et l'interactivité -->
+<script>
+    (function() {
+        'use strict';
+        
+        // Validation du formulaire
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    
+                    // Trouver le premier champ invalide et scroller jusqu'à lui
+                    var invalidField = form.querySelector(':invalid');
+                    if (invalidField) {
+                        invalidField.focus();
+                        invalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+        
+        // Validation en temps réel de la date limite
+        const dateInput = document.getElementById('{{ form.date_limite.id_for_label }}');
+        if (dateInput) {
+            dateInput.addEventListener('change', function() {
+                const selectedDate = new Date(this.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (selectedDate < today) {
+                    this.setCustomValidity('La date limite ne peut pas être dans le passé');
+                    this.classList.add('is-invalid');
+                } else {
+                    this.setCustomValidity('');
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                }
+            });
+        }
+        
+        // Compteur de caractères pour le titre
+        const titreInput = document.getElementById('{{ form.titre.id_for_label }}');
+        if (titreInput) {
+            const counter = document.createElement('small');
+            counter.className = 'form-text text-muted float-end';
+            titreInput.parentNode.appendChild(counter);
+            
+            function updateCounter() {
+                const remaining = 200 - titreInput.value.length;
+                counter.textContent = `${titreInput.value.length}/200 caractères`;
+                if (remaining < 20) {
+                    counter.style.color = '#dc3545';
+                } else {
+                    counter.style.color = '#6c757d';
+                }
+            }
+            
+            titreInput.addEventListener('input', updateCounter);
+            updateCounter();
+        }
+        
+        // Barre de progression du formulaire
+        function updateFormProgress() {
+            const form = document.getElementById('taskForm');
+            const requiredFields = form.querySelectorAll('[required]');
+            let filledCount = 0;
+            
+            requiredFields.forEach(field => {
+                if (field.value && field.value.trim() !== '') {
+                    filledCount++;
+                }
+            });
+            
+            const progress = (filledCount / requiredFields.length) * 100;
+            const progressBar = document.getElementById('formProgress');
+            const completionBar = document.getElementById('completionBar');
+            
+            if (progressBar && completionBar) {
+                progressBar.style.width = progress + '%';
+                completionBar.style.display = 'block';
+                
+                if (progress === 100) {
+                    progressBar.className = 'progress-bar bg-success';
+                } else if (progress > 50) {
+                    progressBar.className = 'progress-bar bg-info';
+                } else {
+                    progressBar.className = 'progress-bar bg-warning';
+                }
+            }
+        }
+        
+        // Écouter les changements sur tous les champs requis
+        document.querySelectorAll('[required]').forEach(field => {
+            field.addEventListener('input', updateFormProgress);
+            field.addEventListener('change', updateFormProgress);
+        });
+        
+        // Initialiser la progression
+        updateFormProgress();
+        
+        // Bouton de réinitialisation avec confirmation
+        const resetBtn = document.getElementById('resetBtn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('Êtes-vous sûr de vouloir réinitialiser le formulaire ?')) {
+                    document.getElementById('taskForm').reset();
+                    updateFormProgress();
+                    
+                    // Retirer les classes de validation
+                    document.querySelectorAll('.is-valid, .is-invalid').forEach(field => {
+                        field.classList.remove('is-valid', 'is-invalid');
+                    });
+                }
+            });
+        }
+        
+        // Empêcher la soumission multiple du formulaire
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            document.getElementById('taskForm').addEventListener('submit', function() {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement en cours...';
+            });
+        }
+        
+        // Aperçu en temps réel de la priorité sélectionnée
+        const prioriteSelect = document.getElementById('{{ form.priorite.id_for_label }}');
+        if (prioriteSelect) {
+            prioriteSelect.addEventListener('change', function() {
+                const value = this.value;
+                const preview = this.parentElement.parentElement.querySelector('.badge-preview');
+                
+                // Créer un badge d'aperçu
+                if (!preview) {
+                    const badgePreview = document.createElement('span');
+                    badgePreview.className = 'badge ms-2 badge-preview';
+                    this.parentElement.appendChild(badgePreview);
+                }
+                
+                const badge = this.parentElement.querySelector('.badge-preview');
+                if (badge) {
+                    badge.textContent = value;
+                    badge.className = 'badge ms-2 badge-preview';
+                    
+                    switch(value) {
+                        case 'CRITIQUE':
+                            badge.classList.add('bg-danger');
+                            break;
+                        case 'HAUTE':
+                            badge.classList.add('bg-warning');
+                            break;
+                        case 'MOYENNE':
+                            badge.classList.add('bg-info');
+                            break;
+                        default:
+                            badge.classList.add('bg-secondary');
+                    }
+                }
+            });
+        }
+    })();
+</script>
+
+<!-- Script pour la prévention de la perte de données -->
+<script>
+let formChanged = false;
+const form = document.getElementById('taskForm');
+
+// Détecter modification
+form.addEventListener('input', function() {
+    formChanged = true;
+});
+
+// Désactiver l'alerte lors de la soumission
+form.addEventListener('submit', function() {
+    formChanged = false;
+});
+
+// Alerte seulement si on quitte sans sauvegarder
+window.addEventListener('beforeunload', function(e) {
+    if (formChanged) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,468 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications - Gestion des Tâches{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-0">
+                <i class="fas fa-bell text-primary me-2"></i>
+                Mes notifications
+            </h1>
+            <p class="text-muted mt-2">
+                <i class="fas fa-info-circle"></i> 
+                {{ total_non_lues }} notification(s) non lue(s) sur {{ page_obj.paginator.count }} au total
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary" id="markAllReadBtn" {% if total_non_lues == 0 %}disabled{% endif %}>
+                    <i class="fas fa-check-double me-2"></i>Tout marquer comme lu
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Retour
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres rapides -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="btn-group" role="group">
+                <a href="?filter=all" class="btn btn-outline-secondary {% if request.GET.filter == 'all' or not request.GET.filter %}active{% endif %}">
+                    Toutes
+                </a>
+                <a href="?filter=unread" class="btn btn-outline-secondary {% if request.GET.filter == 'unread' %}active{% endif %}">
+                    Non lues
+                </a>
+                <a href="?filter=read" class="btn btn-outline-secondary {% if request.GET.filter == 'read' %}active{% endif %}">
+                    Lues
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des notifications -->
+    <div class="row">
+        <div class="col-12">
+            {% if page_obj %}
+                <div class="card shadow">
+                    <div class="list-group list-group-flush">
+                        {% for notification in page_obj %}
+                        <div class="list-group-item {% if notification.VUE == 'N' %}list-group-item-primary{% endif %} notification-item" 
+                             data-id="{{ notification.ID_NOTIFICATION }}"
+                             style="transition: all 0.3s ease; cursor: pointer;">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div class="d-flex align-items-start flex-grow-1">
+                                    <!-- Icône selon le type -->
+                                    <div class="me-3 mt-1">
+                                        {% if notification.TYPE_NOTIFICATION == 'RAPPEL_ECHEANCE' %}
+                                            <span class="badge bg-warning rounded-circle p-2" title="Rappel d'échéance">
+                                                <i class="fas fa-clock text-white"></i>
+                                            </span>
+                                        {% elif notification.TYPE_NOTIFICATION == 'ALERTE_RETARD' %}
+                                            <span class="badge bg-danger rounded-circle p-2" title="Alerte retard">
+                                                <i class="fas fa-exclamation-triangle text-white"></i>
+                                            </span>
+                                        {% elif notification.TYPE_NOTIFICATION == 'SUCCES' %}
+                                            <span class="badge bg-success rounded-circle p-2" title="Succès">
+                                                <i class="fas fa-check-circle text-white"></i>
+                                            </span>
+                                        {% elif notification.TYPE_NOTIFICATION == 'CONFIRMATION' %}
+                                            <span class="badge bg-info rounded-circle p-2" title="Confirmation">
+                                                <i class="fas fa-info-circle text-white"></i>
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary rounded-circle p-2" title="Notification">
+                                                <i class="fas fa-bell text-white"></i>
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Contenu de la notification -->
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-1 {% if notification.VUE == 'N' %}fw-bold{% endif %}">
+                                                {{ notification.MESSAGE }}
+                                                {% if notification.VUE == 'N' %}
+                                                    <span class="badge bg-primary ms-2">Nouvelle</span>
+                                                {% endif %}
+                                            </h6>
+                                            <small class="text-muted ms-3" title="{{ notification.DATE_NOTIFICATION }}">
+                                                <i class="far fa-clock me-1"></i>
+                                                {{ notification.DATE_NOTIFICATION }}
+                                            </small>
+                                        </div>
+                                        
+                                        <div class="mt-2">
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-tasks me-1"></i>
+                                                Tâche: {{ notification.TITRE_TACHE }}
+                                            </span>
+                                            <span class="badge bg-light text-dark ms-2">
+                                                <i class="fas fa-tag me-1"></i>
+                                                {{ notification.TYPE_NOTIFICATION|default:"Général" }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Actions -->
+                                <div class="btn-group btn-group-sm ms-3" role="group">
+                                    {% if notification.VUE == 'N' %}
+                                    <button class="btn btn-outline-success mark-read-btn" 
+                                            data-id="{{ notification.ID_NOTIFICATION }}"
+                                            title="Marquer comme lu">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                    <a href="{% url 'task_detail' notification.ID_TASK %}" 
+                                       class="btn btn-outline-info"
+                                       title="Voir la tâche">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="card-footer">
+                        <nav aria-label="Pagination des notifications">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.filter %}&filter={{ request.GET.filter }}{% endif %}">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                                </li>
+                                {% endif %}
+                                
+                                {% for i in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == i %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ i }}</span>
+                                    </li>
+                                    {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ i }}{% if request.GET.filter %}&filter={{ request.GET.filter }}{% endif %}">{{ i }}</a>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.filter %}&filter={{ request.GET.filter }}{% endif %}">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- Aucune notification -->
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-bell-slash fa-4x text-muted"></i>
+                    </div>
+                    <h4>Aucune notification</h4>
+                    <p class="text-muted">
+                        Vous n'avez pas encore reçu de notifications.
+                        <br>Les notifications apparaîtront ici lorsque des tâches approcheront de leur échéance.
+                    </p>
+                    <a href="{% url 'task_create' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus-circle me-2"></i>Créer une tâche
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="markAllReadModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-double me-2"></i>
+                    Confirmation
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Voulez-vous marquer <strong>toutes les notifications</strong> comme lues ?</p>
+                <p class="text-muted small mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Cette action est irréversible.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="confirmMarkAllRead">
+                    <i class="fas fa-check-double me-2"></i>Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Style personnalisé -->
+<style>
+    .notification-item {
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    
+    .notification-item:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+        transform: translateX(5px);
+    }
+    
+    .notification-item.list-group-item-primary {
+        border-left-color: #0d6efd;
+        background: linear-gradient(to right, rgba(13, 110, 253, 0.05), white);
+    }
+    
+    .badge.rounded-circle {
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .page-link {
+        color: #0d6efd;
+        transition: all 0.3s ease;
+    }
+    
+    .page-link:hover {
+        background-color: #e9ecef;
+        transform: scale(1.1);
+    }
+    
+    .page-item.active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .notification-item {
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    .btn-group .btn {
+        transition: all 0.3s ease;
+    }
+    
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+</style>
+
+<!-- JavaScript pour les notifications -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    // Marquer une notification comme lue
+    document.querySelectorAll('.mark-read-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const notificationId = this.dataset.id;
+            const notificationItem = this.closest('.notification-item');
+            
+            fetch(`/notifications/${notificationId}/read/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mettre à jour l'UI
+                    notificationItem.classList.remove('list-group-item-primary');
+                    const badge = notificationItem.querySelector('.badge.bg-primary');
+                    if (badge) badge.remove();
+                    
+                    // Désactiver le bouton
+                    this.disabled = true;
+                    this.innerHTML = '<i class="fas fa-check"></i>';
+                    this.classList.remove('btn-outline-success');
+                    this.classList.add('btn-outline-secondary');
+                    
+                    // Mettre à jour le compteur
+                    updateNotificationCount();
+                }
+            })
+            .catch(error => console.error('Erreur:', error));
+        });
+    });
+    
+    // Tout marquer comme lu
+    const markAllReadBtn = document.getElementById('markAllReadBtn');
+    if (markAllReadBtn) {
+        markAllReadBtn.addEventListener('click', function() {
+            const modal = new bootstrap.Modal(document.getElementById('markAllReadModal'));
+            modal.show();
+        });
+    }
+    
+    // Confirmation du "Tout marquer comme lu"
+    const confirmMarkAllRead = document.getElementById('confirmMarkAllRead');
+    if (confirmMarkAllRead) {
+        confirmMarkAllRead.addEventListener('click', function() {
+            const notificationIds = [];
+            document.querySelectorAll('.notification-item[data-id]').forEach(item => {
+                if (item.classList.contains('list-group-item-primary')) {
+                    notificationIds.push(item.dataset.id);
+                }
+            });
+            
+            if (notificationIds.length === 0) {
+                alert('Aucune notification non lue à marquer.');
+                bootstrap.Modal.getInstance(document.getElementById('markAllReadModal')).hide();
+                return;
+            }
+            
+            // Marquer chaque notification comme lue
+            let completed = 0;
+            notificationIds.forEach(id => {
+                fetch(`/notifications/${id}/read/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        completed++;
+                        const notificationItem = document.querySelector(`.notification-item[data-id="${id}"]`);
+                        if (notificationItem) {
+                            notificationItem.classList.remove('list-group-item-primary');
+                            const badge = notificationItem.querySelector('.badge.bg-primary');
+                            if (badge) badge.remove();
+                            
+                            const markBtn = notificationItem.querySelector('.mark-read-btn');
+                            if (markBtn) {
+                                markBtn.disabled = true;
+                                markBtn.innerHTML = '<i class="fas fa-check"></i>';
+                                markBtn.classList.remove('btn-outline-success');
+                                markBtn.classList.add('btn-outline-secondary');
+                            }
+                        }
+                    }
+                    
+                    if (completed === notificationIds.length) {
+                        updateNotificationCount();
+                        bootstrap.Modal.getInstance(document.getElementById('markAllReadModal')).hide();
+                    }
+                });
+            });
+        });
+    }
+    
+    // Cliquer sur une notification pour voir la tâche
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            // Ne pas déclencher si on clique sur un bouton
+            if (!e.target.closest('button') && !e.target.closest('a')) {
+                const taskLink = this.querySelector('a[href*="task_detail"]');
+                if (taskLink) {
+                    window.location.href = taskLink.href;
+                }
+            }
+        });
+    });
+    
+    // Mettre à jour le compteur de notifications
+    function updateNotificationCount() {
+        fetch('/api/notifications/count/')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('notificationBadge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            });
+    }
+    
+    // Filtrage
+    const filterLinks = document.querySelectorAll('[href*="filter="]');
+    filterLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = new URL(this.href);
+            window.location.href = url.toString();
+        });
+    });
+    
+    // Animation des notifications
+    function animateNewNotifications() {
+        const newNotifications = document.querySelectorAll('.notification-item.list-group-item-primary');
+        newNotifications.forEach((notif, index) => {
+            notif.style.animation = `fadeIn 0.5s ease-out ${index * 0.1}s`;
+        });
+    }
+    
+    animateNewNotifications();
+});
+</script>
+
+<!-- Meta données pour la mise à jour automatique -->
+<meta http-equiv="refresh" content="60"> <!-- Rafraîchir toutes les 60 secondes -->
+
+{% endblock %}

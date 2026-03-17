@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord - Gestion des Tâches{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>
+            <i class="fas fa-chart-pie text-primary"></i> 
+            Tableau de bord
+        </h1>
+        <hr>
+    </div>
+</div>
+
+<!-- Statistiques rapides -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Tâches
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ stats_rapides.total }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Terminées
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ stats_rapides.terminees }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            En cours
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ stats_rapides.en_cours }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-spinner fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            En retard
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ stats_rapides.en_retard }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Taux de complétion -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line"></i> Taux de complétion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar bg-success" 
+                         role="progressbar" 
+                         style="width: '{{ stats.TAUX_COMPLETION|default:0 }}%';"
+                         aria-valuenow="{{ stats.TAUX_COMPLETION|default:0 }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        {{ stats.TAUX_COMPLETION|default:0 }}%
+                    </div>
+                </div>
+                <p class="mt-2 text-muted">
+                    Vous avez complété {{ stats.TERMINEES|default:0 }} tâches sur {{ stats.TOTAL|default:0 }}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-bell"></i> Notifications récentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if notifications %}
+                    <div class="list-group">
+                        {% for notif in notifications %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <small class="text-muted">{{ notif.DATE_NOTIFICATION }}</small>
+                                <span class="badge bg-{{ notif.TYPE_NOTIFICATION|yesno:"warning,info" }}">
+                                    {{ notif.TYPE_NOTIFICATION }}
+                                </span>
+                            </div>
+                            <p class="mb-1">{{ notif.MESSAGE }}</p>
+                            <small>Tâche: {{ notif.TITRE_TACHE }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-2 text-center">
+                        <a href="{% url 'notifications' %}" class="btn btn-sm btn-outline-primary">
+                            Voir toutes les notifications
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Aucune notification récente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tâches récentes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Tâches à venir
+                </h5>
+                <a href="{% url 'task_create' %}" class="btn btn-sm btn-light">
+                    <i class="fas fa-plus"></i> Nouvelle tâche
+                </a>
+            </div>
+            <div class="card-body">
+                {% if tasks %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Date limite</th>
+                                    <th>Priorité</th>
+                                    <th>Statut</th>
+                                    <th>État</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task in tasks %}
+                                <tr>
+                                    <td>{{ task.TITRE }}</td>
+                                    <td>{{ task.DATE_LIMITE }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ task.BADGE_COULEUR }}">
+                                            {{ task.PRIORITE }}
+                                        </span>
+                                    </td>
+                                    <td>{{ task.STATUT|default:"En attente" }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ task.ETAT|yesno:"warning,danger,info" }}">
+                                            {{ task.ETAT }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'task_detail' task.ID_TASK %}" 
+                                           class="btn btn-sm btn-info" title="Voir">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'task_edit' task.ID_TASK %}" 
+                                           class="btn btn-sm btn-warning" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if task.STATUT != 'TERMINEE' %}
+                                        <button onclick="completeTask('{{ task.ID_TASK }}')" 
+                                                class="btn btn-sm btn-success" title="Terminer">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2 text-center">
+                        <a href="{% url 'task_list' %}" class="btn btn-outline-primary">
+                            Voir toutes les tâches
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                        <h5>Aucune tâche pour le moment</h5>
+                        <p class="text-muted">Commencez par créer votre première tâche!</p>
+                        <a href="{% url 'task_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Créer une tâche
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-download"></i> Exporter les données
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="btn-group" role="group">
+                    <a href="{% url 'export_tasks_pdf' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-file-pdf"></i> Export PDF (Tâches)
+                    </a>
+                    <a href="{% url 'export_stats_pdf' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-chart-pie"></i> Export PDF (Stats)
+                    </a>
+                    <a href="{% url 'export_tasks_excel' %}" class="btn btn-outline-success">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function completeTask(taskId) {
+    if (confirm('Marquer cette tâche comme terminée ?')) {
+        $.ajax({
+            url: `/tasks/${taskId}/complete/`,
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + response.error);
+                }
+            },
+            error: function() {
+                alert('Erreur lors de la communication avec le serveur');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

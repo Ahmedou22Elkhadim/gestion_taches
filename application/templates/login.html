@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connexion - Gestion des Tâches{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-tasks me-2"></i>
+                        Gestion des Tâches
+                    </h3>
+                    <p class="text-white-50 mb-0 mt-2">Connectez-vous à votre espace personnel</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Messages d'erreur -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post" action="{% url 'login' %}" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Email -->
+                        <div class="form-floating mb-3">
+                            <input type="email" 
+                                   name="{{ form.email.name }}" 
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.email.id_for_label }}" 
+                                   placeholder="nom@exemple.com"
+                                   value="{{ form.email.value|default:'' }}"
+                                   required>
+                            <label for="{{ form.email.id_for_label }}">
+                                <i class="fas fa-envelope me-2"></i>Adresse email
+                            </label>
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="valid-feedback">
+                                    Email valide!
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Mot de passe -->
+                        <div class="form-floating mb-3">
+                            <input type="password" 
+                                   name="{{ form.password.name }}" 
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.password.id_for_label }}" 
+                                   placeholder="Mot de passe"
+                                   required>
+                            <label for="{{ form.password.id_for_label }}">
+                                <i class="fas fa-lock me-2"></i>Mot de passe
+                            </label>
+                            {% if form.password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Options supplémentaires -->
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="remember" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">
+                                Se souvenir de moi
+                            </label>
+                        </div>
+                        
+                        <!-- Bouton de connexion -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer bg-light text-center py-3">
+                    <div class="small">
+                        <a href="#" class="text-decoration-none me-3">
+                            <i class="fas fa-question-circle"></i> Mot de passe oublié?
+                        </a>
+                        <span class="text-muted">|</span>
+                        <a href="{% url 'register' %}" class="text-decoration-none ms-3">
+                            <i class="fas fa-user-plus"></i> Créer un compte
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informations de démonstration -->
+            <!-- <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <i class="fas fa-info-circle"></i> Comptes de démonstration
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Administrateur:</strong></p>
+                            <p class="mb-1 small">
+                                <i class="fas fa-envelope"></i> admin@test.com<br>
+                                <i class="fas fa-lock"></i> admin123
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Utilisateur:</strong></p>
+                            <p class="mb-1 small">
+                                <i class="fas fa-envelope"></i> jean.dupont@test.com<br>
+                                <i class="fas fa-lock"></i> password123
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+    </div>
+</div>
+
+<!-- Style supplémentaire -->
+<style>
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: #0d6efd;
+        opacity: 0.8;
+    }
+    
+    .form-floating > .form-control.is-invalid ~ label {
+        color: #dc3545;
+    }
+    
+    .card {
+        border: none;
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card {
+        animation: fadeIn 0.6s ease-out;
+    }
+</style>
+
+<!-- JavaScript pour la validation du formulaire -->
+<script>
+    // Validation côté client
+    (function() {
+        'use strict';
+        
+        // Récupérer tous les formulaires auxquels nous voulons appliquer des styles de validation Bootstrap personnalisés
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        // Boucle et empêche la soumission
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+    
+    // Animation des icônes au focus
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('.form-floating input');
+        
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.querySelector('i').style.color = '#667eea';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.querySelector('i').style.color = '#6c757d';
+            });
+        });
+    });
+</script>
+
+<!-- Meta données pour la sécurité -->
+<meta name="csrf-token" content="{{ csrf_token }}">
+
+{% endblock %}

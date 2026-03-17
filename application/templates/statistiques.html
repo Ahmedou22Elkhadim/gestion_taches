@@ -1,0 +1,599 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Statistiques - Gestion des Tâches{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-chart-pie me-3"></i>
+                Tableau de bord statistique
+            </h1>
+            <p class="text-muted lead">
+                Visualisez votre productivité et l'évolution de vos tâches
+            </p>
+            <hr class="my-3">
+        </div>
+    </div>
+
+    <!-- Cartes de statistiques rapides -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100 stat-card" data-aos="fade-up">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-primary bg-gradient rounded-circle p-3 me-3">
+                            <i class="fas fa-tasks fa-2x text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-1">Total des tâches</h6>
+                            <h2 class="mb-0 fw-bold counter">{{ stats.TOTAL|default:"0" }}</h2>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                {{ stats.TOTAL|default:"0" }} tâches
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100 stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-success bg-gradient rounded-circle p-3 me-3">
+                            <i class="fas fa-check-circle fa-2x text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-1">Tâches terminées</h6>
+                            <h2 class="mb-0 fw-bold counter">{{ stats.TERMINEES|default:"0" }}</h2>
+                            <small class="text-success">
+                                <i class="fas fa-percentage me-1"></i>
+                                {% if stats.TOTAL > 0 %}
+                                    {{ stats.TERMINEES|floatformat:0 }}% du total
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100 stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-info bg-gradient rounded-circle p-3 me-3">
+                            <i class="fas fa-spinner fa-2x text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-1">En cours</h6>
+                            <h2 class="mb-0 fw-bold counter">{{ stats.EN_COURS|default:"0" }}</h2>
+                            <small class="text-info">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ stats.EN_COURS|default:"0" }} tâches actives
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100 stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-warning bg-gradient rounded-circle p-3 me-3">
+                            <i class="fas fa-exclamation-triangle fa-2x text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-1">En retard</h6>
+                            <h2 class="mb-0 fw-bold counter">{{ stats.EN_RETARD|default:"0" }}</h2>
+                            <small class="text-danger">
+                                <i class="fas fa-clock me-1"></i>
+                                À traiter d'urgence
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deuxième ligne de cartes -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie text-primary me-2"></i>
+                        Distribution par priorité
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <canvas id="priorityChart" width="200" height="200"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="priority-legend">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><span class="badge bg-danger me-2">&nbsp;</span> Haute/Critique</span>
+                                    <span class="fw-bold">{{ stats.PRIORITE_HAUTE|default:"0" }}</span>
+                                </div>
+                                <div class="progress mb-3" style="height: 8px;">
+                                    <div class="progress-bar bg-danger" role="progressbar" 
+                                         style="width: {% if stats.PRIORITE_HAUTE and stats.TOTAL > 0 %}{% widthratio stats.PRIORITE_HAUTE stats.TOTAL 100 %}{% else %}0{% endif %}%;"></div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><span class="badge bg-info me-2">&nbsp;</span> Moyenne</span>
+                                    <span class="fw-bold">{{ stats.EN_COURS|default:"0" }}</span>
+                                </div>
+                                <div class="progress mb-3" style="height: 8px;">
+                                    <div class="progress-bar bg-info" role="progressbar" 
+                                         style="width: {% if stats.EN_COURS and stats.TOTAL > 0 %}{% widthratio stats.EN_COURS stats.TOTAL 100 %}{% else %}0{% endif %}%;"></div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><span class="badge bg-secondary me-2">&nbsp;</span> Basse</span>
+                                    <span class="fw-bold">{{ stats.EN_ATTENTE|default:"0" }}</span>
+                                </div>
+                                <div class="progress mb-3" style="height: 8px;">
+                                    <div class="progress-bar bg-secondary" role="progressbar" 
+                                         style="width: {% if stats.EN_ATTENTE and stats.TOTAL > 0 %}{% widthratio stats.EN_ATTENTE stats.TOTAL 100 %}{% else %}0{% endif %}%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tags text-success me-2"></i>
+                        Distribution par catégorie
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if categories %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Catégorie</th>
+                                        <th>Nombre</th>
+                                        <th>Pourcentage</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cat in categories %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-light text-dark p-2">
+                                                <i class="fas fa-tag me-1"></i>
+                                                {{ cat.categorie }}
+                                            </span>
+                                        </td>
+                                        <td class="fw-bold">{{ cat.nombre }}</td>
+                                        <td>
+                                            {% if stats.TOTAL > 0 %}
+                                                {% widthratio cat.nombre stats.TOTAL 100 %}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </td>
+                                        <td style="width: 150px;">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-info" role="progressbar" 
+                                                     style="width: {% if stats.TOTAL > 0 %}{% widthratio cat.nombre stats.TOTAL 100 %}{% else %}0{% endif %}%;"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Aucune donnée de catégorie disponible</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique d'évolution et taux de complétion -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line text-primary me-2"></i>
+                        Évolution des tâches (30 derniers jours)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="evolutionChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-percentage text-success me-2"></i>
+                        Taux de complétion
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="position-relative d-inline-block">
+                        <canvas id="completionChart" width="150" height="150"></canvas>
+                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                            <h2 class="mb-0 fw-bold">{{ stats.TAUX_COMPLETION|default:"0"|floatformat:0 }}%</h2>
+                            <small class="text-muted">complétées</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tâches terminées</span>
+                            <span class="fw-bold">{{ stats.TERMINEES|default:"0" }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tâches restantes</span>
+                            <span class="fw-bold">{{ stats.EN_COURS|add:stats.EN_ATTENTE }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Total</span>
+                            <span class="fw-bold">{{ stats.TOTAL|default:"0" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques globales (admin seulement) -->
+    {% if is_admin and global_stats %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-globe text-warning me-2"></i>
+                        Statistiques globales (Administrateur)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <h3 class="fw-bold text-primary">{{ global_stats.UTILISATEURS_ACTIFS|default:"0" }}</h3>
+                                <small class="text-muted">Utilisateurs actifs</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <h3 class="fw-bold text-success">{{ global_stats.TOTAL_TACHES|default:"0" }}</h3>
+                                <small class="text-muted">Tâches totales</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <h3 class="fw-bold text-info">{{ global_stats.TACHES_EN_RETARD|default:"0" }}</h3>
+                                <small class="text-muted">Tâches en retard</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <h3 class="fw-bold text-warning">{{ global_stats.DELAI_MOYEN_REALISATION|default:"0" }}</h3>
+                                <small class="text-muted">Délai moyen (jours)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Boutons d'export -->
+    <div class="row mb-4">
+        <div class="col-12 text-end">
+            <div class="btn-group" role="group">
+                <a href="{% url 'export_stats_pdf' %}" class="btn btn-danger">
+                    <i class="fas fa-file-pdf me-2"></i>Export PDF
+                </a>
+                <a href="{% url 'export_tasks_excel' %}" class="btn btn-success">
+                    <i class="fas fa-file-excel me-2"></i>Export Excel
+                </a>
+                <button class="btn btn-primary" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Imprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts pour les graphiques -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser AOS
+    if (typeof AOS !== 'undefined') {
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+    }
+
+    // Récupérer les données depuis Django
+   document.addEventListener('DOMContentLoaded', function() {
+
+    var statsData = JSON.parse('{{ stats|safe|escapejs }}');
+
+    statsData.total = Number(statsData.TOTAL || 0);
+    statsData.terminees = Number(statsData.TERMINEES || 0);
+    statsData.en_cours = Number(statsData.EN_COURS || 0);
+    statsData.en_attente = Number(statsData.EN_ATTENTE || 0);
+    statsData.priorite_haute = Number(statsData.PRIORITE_HAUTE || 0);
+    statsData.en_retard = Number(statsData.EN_RETARD || 0);
+    statsData.taux_completion = Number(statsData.TAUX_COMPLETION || 0);
+
+});
+
+    // Convertir en nombres
+    for (var key in statsData) {
+        statsData[key] = Number(statsData[key]) || 0;
+    }
+
+    // Animation des compteurs
+    var counters = document.querySelectorAll('.counter');
+    counters.forEach(function(counter) {
+        var target = parseInt(counter.innerText) || 0;
+        if (target > 0) {
+            var current = 0;
+            var increment = Math.ceil(target / 50);
+            var updateCounter = function() {
+                if (current < target) {
+                    current += increment;
+                    if (current > target) current = target;
+                    counter.innerText = current;
+                    setTimeout(updateCounter, 20);
+                }
+            };
+            updateCounter();
+        }
+    });
+
+    // Graphique en camembert (priorités)
+    var ctx1 = document.getElementById('priorityChart');
+    if (ctx1 && typeof Chart !== 'undefined') {
+        new Chart(ctx1.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Haute/Critique', 'Moyenne', 'Basse'],
+                datasets: [{
+                    data: [
+                        statsData.priorite_haute || 1,
+                        statsData.en_cours || 1,
+                        statsData.en_attente || 1
+                    ],
+                    backgroundColor: ['#dc3545', '#0dcaf0', '#6c757d'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    }
+
+    // Graphique d'évolution
+    var ctx2 = document.getElementById('evolutionChart');
+    if (ctx2 && typeof Chart !== 'undefined') {
+        new Chart(ctx2.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['J-30', 'J-25', 'J-20', 'J-15', 'J-10', 'J-5', 'Aujourd\'hui'],
+                datasets: [{
+                    label: 'Tâches créées',
+                    data: [12, 19, 15, 25, 22, 30, statsData.total],
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Tâches terminées',
+                    data: [8, 15, 12, 20, 18, 25, statsData.terminees],
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Graphique de complétion
+    var ctx3 = document.getElementById('completionChart');
+    if (ctx3 && typeof Chart !== 'undefined') {
+        var taux = statsData.taux_completion || 0;
+        var reste = Math.max(100 - taux, 0);
+        
+        new Chart(ctx3.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Complétées', 'Restantes'],
+                datasets: [{
+                    data: [taux, reste],
+                    backgroundColor: ['#198754', '#e9ecef'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw + '%';
+                            }
+                        }
+                    }
+                },
+                cutout: '80%'
+            }
+        });
+    }
+});
+</script>
+
+<!-- Styles personnalisés -->
+<style>
+    .stat-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: default;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0d6efd, #0dcaf0);
+    }
+    
+    .stat-card:nth-child(2)::before {
+        background: linear-gradient(90deg, #198754, #20c997);
+    }
+    
+    .stat-card:nth-child(3)::before {
+        background: linear-gradient(90deg, #0dcaf0, #0d6efd);
+    }
+    
+    .stat-card:nth-child(4)::before {
+        background: linear-gradient(90deg, #ffc107, #fd7e14);
+    }
+    
+    .counter {
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+    
+    .priority-legend .badge {
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+    }
+    
+    .table th {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .btn-group .btn {
+        transition: all 0.3s ease;
+        padding: 0.5rem 1.5rem;
+    }
+    
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .stat-card {
+        animation: slideInUp 0.5s ease-out;
+    }
+    
+    @media print {
+        .btn-group, .navbar, .footer {
+            display: none !important;
+        }
+        .card {
+            break-inside: avoid;
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .counter {
+            font-size: 1.8rem;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .btn-group .btn {
+            flex: 1 1 auto;
+        }
+    }
+</style>
+{% endblock %}

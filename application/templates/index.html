@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Tâches - Accueil{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="container-fluid bg-primary text-white py-5 mb-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-tasks me-3"></i>
+                    Gérez vos tâches efficacement
+                </h1>
+                <p class="lead mb-4">
+                    Une solution complète basée sur Oracle Database pour organiser, 
+                    suivre et optimiser votre productivité au quotidien.
+                </p>
+                {% if not request.session.user_id %}
+                <div class="d-flex gap-3">
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Commencer gratuitement
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Se connecter
+                    </a>
+                </div>
+                {% else %}
+                <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Accéder à mon tableau de bord
+                </a>
+                {% endif %}
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <i class="fas fa-check-circle fa-6x text-white-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fonctionnalités principales -->
+<div class="container mb-5">
+    <h2 class="text-center mb-5">
+        <span class="border-bottom border-primary border-3 pb-2">
+            Fonctionnalités principales
+        </span>
+    </h2>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-primary bg-gradient text-white rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-tasks fa-3x"></i>
+                    </div>
+                    <h3 class="h4">Gestion des tâches</h3>
+                    <p class="text-muted">
+                        Créez, modifiez et organisez vos tâches avec priorités, catégories et dates d'échéance.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-success bg-gradient text-white rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-bell fa-3x"></i>
+                    </div>
+                    <h3 class="h4">Notifications automatiques</h3>
+                    <p class="text-muted">
+                        Recevez des alertes pour les échéances proches et les tâches en retard grâce aux triggers Oracle.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-info bg-gradient text-white rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-chart-bar fa-3x"></i>
+                    </div>
+                    <h3 class="h4">Statistiques détaillées</h3>
+                    <p class="text-muted">
+                        Visualisez votre productivité avec des tableaux de bord basés sur des vues matérialisées Oracle.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-warning bg-gradient text-white rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-file-pdf fa-3x"></i>
+                    </div>
+                    <h3 class="h4">Export PDF & Excel</h3>
+                    <p class="text-muted">
+                        Générez des rapports professionnels de vos tâches et statistiques en un clic.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-danger bg-gradient text-white rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-shield-alt fa-3x"></i>
+                    </div>
+                    <h3 class="h4">Sécurité Oracle</h3>
+                    <p class="text-muted">
+                        Données protégées, audit complet et contrôle d'accès au niveau base de données.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-secondary bg-gradient text-white rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-database fa-3x"></i>
+                    </div>
+                    <h3 class="h4">Optimisation</h3>
+                    <p class="text-muted">
+                        Requêtes optimisées, index performants et vues matérialisées pour des temps de réponse rapides.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Architecture technique -->
+<div class="container-fluid bg-light py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="mb-4">Architecture technique</h2>
+                <div class="mb-4">
+                    <h5><i class="fas fa-check-circle text-success me-2"></i> Oracle Database</h5>
+                    <p class="text-muted ms-4">
+                        Tables normalisées, contraintes d'intégrité, index, vues et vues matérialisées.
+                    </p>
+                </div>
+                <div class="mb-4">
+                    <h5><i class="fas fa-check-circle text-success me-2"></i> PL/SQL</h5>
+                    <p class="text-muted ms-4">
+                        Procédures stockées, fonctions, triggers et jobs planifiés pour l'automatisation.
+                    </p>
+                </div>
+                <div class="mb-4">
+                    <h5><i class="fas fa-check-circle text-success me-2"></i> Django</h5>
+                    <p class="text-muted ms-4">
+                        Interface web moderne, CRUD via procédures Oracle, exports PDF/Excel.
+                    </p>
+                </div>
+                <div class="mb-4">
+                    <h5><i class="fas fa-check-circle text-success me-2"></i> Sécurité</h5>
+                    <p class="text-muted ms-4">
+                        Rôles Oracle, audit, traçabilité et authentification Django.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white">
+                        <i class="fas fa-code"></i> Stack technique
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-3">
+                                <span class="badge bg-primary p-2 me-2">Oracle 21c XE</span>
+                                Base de données relationnelle
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge bg-success p-2 me-2">PL/SQL</span>
+                                Logique métier centralisée
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge bg-info p-2 me-2">Django 4.2</span>
+                                Framework web Python
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge bg-warning p-2 me-2">cx_Oracle</span>
+                                Connecteur Oracle
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge bg-danger p-2 me-2">ReportLab</span>
+                                Génération PDF
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge bg-secondary p-2 me-2">Bootstrap 5</span>
+                                Interface responsive
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appel à l'action -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body p-5 text-center">
+                    <h2 class="mb-4">Prêt à organiser vos tâches ?</h2>
+                    <p class="lead mb-4">
+                        Rejoignez notre plateforme et découvrez une nouvelle façon de gérer votre productivité.
+                    </p>
+                    {% if not request.session.user_id %}
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg px-5">
+                        <i class="fas fa-rocket me-2"></i>
+                        Commencer maintenant
+                    </a>
+                    {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg px-5">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Mon tableau de bord
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Style supplémentaire -->
+<style>
+    .feature-icon {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+    
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .card {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+    }
+</style>
+{% endblock %}
